@@ -16,7 +16,10 @@ eleventyComputed:
 <link rel="stylesheet" href="{{ web.zaklad }}/assets/kapitan.css">
 {% include "kapitan-odpocet.njk" %}
 <h1>{{ "Kapitánská sekce" | t(jazyk) }}</h1>
-<div class="k-karta k-uzka" id="k-prihlaseni">
+<div class="k-karta k-uzka" id="k-zavreno" hidden>
+  <p>{{ "Kapitánská sekce se otevře spolu s registrací. Až si tým zaregistruješ, přihlásíš se tady e-mailem z přihlášky." | t(jazyk) }}</p>
+</div>
+<div class="k-karta k-uzka" id="k-prihlaseni" hidden>
   <p>{{ "Zadej e-mail z registrace týmu (nebo e-mail, pod kterým jsi na soupisce týmu). Pošleme ti na něj odkaz, kterým se přihlásíš. Heslo není potřeba." | t(jazyk) }}</p>
   <form id="k-form" novalidate>
     <label class="k-pole" for="k-email">{{ "E-mail" | t(jazyk) }}
@@ -42,6 +45,22 @@ eleventyComputed:
   var o = HBK.prevezmiZOdkazu();
   if (o && o.chyba) HBK.hlaska(stav, o.chyba, true);
   if (await HBK.platnyToken()) { try { sessionStorage.removeItem("hb_kapitan_zpet"); } catch (e) {} location.replace(cil); return; }
+  // Před otevřením registrace (web_param_cas „registrace_od“) se formulář neukazuje, jen oznámení (Keksa 14. 12. 2026).
+  // Formulář se ukáže sám v okamžiku otevření. Pro zkoušky organizátorů: adresa s ?test ukáže formulář vždy.
+  // Odkaz stejně pošle jen na e-mail, který web zná (hlídač auth_hook_jen_znami v Supabase Auth).
+  var otevreno = true;
+  try {
+    var hl = { apikey: HB.klic, Authorization: "Bearer " + HB.klic, "Content-Type": "application/json" };
+    var rok = await (await fetch(HB.url + "/rest/v1/rpc/web_rocnik_webu", { method: "POST", headers: hl, body: "{}" })).json();
+    var od = await (await fetch(HB.url + "/rest/v1/rpc/web_param_cas", { method: "POST", headers: hl,
+      body: JSON.stringify({ p_klic: "registrace_od", p_rok: rok }) })).json();
+    if (od && new Date(od) > new Date()) otevreno = false;
+    if (!otevreno && !new URLSearchParams(location.search).has("test")) {
+      document.getElementById("k-zavreno").hidden = false;
+      setTimeout(function () { location.reload(); }, Math.min(new Date(od) - new Date() + 1500, 2147483000));
+    } else otevreno = true;
+  } catch (e) { otevreno = true; }
+  document.getElementById("k-prihlaseni").hidden = !otevreno;
   document.getElementById("k-form").addEventListener("submit", async function (e) {
     e.preventDefault();
     var email = document.getElementById("k-email").value.trim();

@@ -199,6 +199,7 @@ export default {
   "Poslat znovu za {0} s": "Send again in {0} s",
   "Zadej e-mail z registrace týmu (nebo e-mail, pod kterým jsi na soupisce týmu). Pošleme ti na něj odkaz, kterým se přihlásíš. Heslo není potřeba.": "Enter the e-mail you used to register the team (or the e-mail you're listed under on the team list). We'll send you a login link – no password needed.",
   "Poslat přihlašovací odkaz": "Send login link",
+  "Kapitánská sekce se otevře spolu s registrací. Až si tým zaregistruješ, přihlásíš se tady e-mailem z přihlášky.": "The captain's section opens together with registration. Once you've registered your team, you'll log in here with the e-mail from your registration.",
 
   // etapy, počet, potvrzení, oprava času
   "{0} má etapy {1} a {2} hned za sebou. To pravidla nedovolují.": "{0} has stages {1} and {2} back to back. The rules don't allow that.",
