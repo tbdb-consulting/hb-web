@@ -114,7 +114,7 @@
   </div>
   <div class="obal paticka-spodek">
     <p>© Hory Bory · {% for s in menuStranky %}{% if s.kod == "gdpr" %}<a href="{{ web.zaklad }}{{ s.adresa }}">{{ s.titulek }}</a>{% endif %}{% endfor %} · <button type="button" class="paticka-cookies" onclick="window.HB_nastaveniCookies && HB_nastaveniCookies()">{{ "Nastavení cookies" | t(jaz) }}</button></p>
-    <p class="verze" title="{{ web.commit }}">{{ "verze" | t(jaz) }} {{ web.verze | t(jaz) }} · {{ web.sestavenoEn if jaz == "en" else web.sestaveno }}</p>
+    <!-- verze {{ web.verze }} · {{ web.sestaveno }}{% if web.commit %} · commit {{ web.commit }}{% endif %} -->{# viditelný řádek s verzí na veřejném webu skrytý (Keksa 14. 12. 2026); kontrola nasazení: zdroj stránky nebo administrace #}
   </div>
 </footer>
 
