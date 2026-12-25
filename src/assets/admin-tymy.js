@@ -14,6 +14,7 @@
     var j = await HBA.vyzadovat(); if (!j) return;
     HBT({
       sekce: "tymy",
+      rokWebu: true, // registrace patří k ročníku na webu (rocnik_na_webu), ne k aktivnímu ročníku plánovače
       nazev: "Týmy",
       idPole: "id",
       nacist: function () { return HBA.db("web_v_tymy_admin?select=*&order=vytvoreno.asc"); },

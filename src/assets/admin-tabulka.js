@@ -263,9 +263,22 @@
         await tab.setData(radky);
         var st = stavZAdresy();
         try { if (!st) st = JSON.parse(localStorage.getItem("hb-admin-stav-" + N.sekce) || "null"); } catch (err) {}
+        // Sekce s rokWebu: uložený filtr z jiného ročníku se po změně ročníku na webu jednou přepne na nový (25. 12. 2026).
+        // Potom už platí, co si organizátor ve filtru vybere sám; filtr z adresy (odkaz) má vždy přednost.
+        var rokWebu = null;
+        if (N.rokWebu) {
+          try {
+            rokWebu = await HBA.rpc("web_rocnik_webu");
+            var klicRoku = "hb-admin-rok-webu-" + N.sekce;
+            if (rokWebu && localStorage.getItem(klicRoku) !== rokWebu) {
+              if (st && !stavZAdresy()) (st.h || []).forEach(function (f) { if (f.field === "rok") f.value = [rokWebu]; });
+              localStorage.setItem(klicRoku, rokWebu);
+            }
+          } catch (err) {}
+        }
         if (!st) {
           // Výchozí pohled: filtry sekce + jen aktivní ročník, když tabulka ročník má (ostatní ročníky jdou vybrat ve filtru).
-          // Sekce s rokWebu (etapy) otevírají ročník na webu.
+          // Sekce s rokWebu (fronta, týmy, běžci, etapy) otevírají ročník na webu.
           st = JSON.parse(JSON.stringify(N.vychozi || {}));
           if (N.sloupce.some(function (x) { return x.pole === "rok"; })) {
             try {

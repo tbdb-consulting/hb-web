@@ -28,6 +28,7 @@
     try { KRAJE = await HBA.db("web_kraj?select=kod,nazev&order=poradi"); } catch (e) { KRAJE = []; }
     HBT({
       sekce: "bezci",
+      rokWebu: true, // registrace patří k ročníku na webu (rocnik_na_webu), ne k aktivnímu ročníku plánovače
       nazev: "Běžci",
       idPole: "id",
       nacist: function () { return HBA.db("web_v_bezci_admin?select=*&order=tym_cislo.asc.nullslast,tym.asc,poradi.asc"); },

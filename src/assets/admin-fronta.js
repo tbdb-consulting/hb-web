@@ -19,6 +19,7 @@
     var j = await HBA.vyzadovat(); if (!j) return;
     HBT({
       sekce: "fronta",
+      rokWebu: true, // registrace patří k ročníku na webu (rocnik_na_webu), ne k aktivnímu ročníku plánovače
       nazev: "Fronta mailů",
       idPole: "id",
       sirkaAkci: 235,
@@ -102,7 +103,7 @@
         var ostre = vse.filter(function (r) { return !r.testovaci; }).length;
         var test = vse.length - ostre;
         if (!ostre) h.push("Ostrá fronta je prázdná — registrace HB27 ještě nezačala." + (test ? " Zkušební přihlášky (" + test + ") uvidíš po zrušení filtru Zkušební." : ""));
-        h.push("Odeslání: schválený mail odejde do 5 minut, pokud je jeho šablona zapnutá.");
+        h.push('<b>Schválený mail sám neodejde</b> – ještě ho odešli tlačítkem v <a href="' + HB.zaklad + '/admin/odchozi/">Odchozích mailech</a>.');
         return h.join(" · ");
       }
     });
