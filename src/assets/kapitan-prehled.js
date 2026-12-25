@@ -24,6 +24,13 @@
         '<div class="k-qr"><div id="k-qr-obr" aria-label="' + t("QR kód pro platbu startovného") + '"></div><small>' + t("Naskenuj ho v bankovní aplikaci, třeba z počítače nebo z jiného telefonu.") + "</small></div></details>" : "") +
       "</div>";
   }
+  // Údaje k platbě až po odeslání mailu s platbou, se stejným účtem jako v mailu (Keksa 25. 12. 2026).
+  // Lhůta 24 hodin se neslibuje týmu s fakturou, jehož pokyny smí odejít až později (web_pokyny_nejdriv).
+  function platbaCeka(p) {
+    return '<p class="k-pozn">' + (p.platba_bez_lhuty
+      ? t("Startovné zatím neplať. Pokyny k platbě ti pošleme e-mailem později kvůli zvolenému roku plnění na faktuře, pak tu najdeš i údaje k platbě.")
+      : t("Registraci potvrdíme do 24 hodin, pak tu najdeš údaje k platbě.")) + "</p>";
+  }
   document.addEventListener("click", function (ev) {
     var b = ev.target && ev.target.closest && ev.target.closest("[data-kopie]"); if (!b) return;
     var hotovo = function () { var puvodni = b.textContent; b.textContent = t("Zkopírováno"); setTimeout(function () { b.textContent = puvodni; }, 1500); };
@@ -46,10 +53,10 @@
     // Startovné: QR platba, údaje pro ruční zadání malým písmem pod ní. Jen dokud není zaplaceno a ne u běžce (Keksa 10. 10. 2026).
     if (!HBK.bezStartovneho(p)) h.push('<div class="k-karta"><h2>' + t("Startovné") + '</h2><dl class="k-dl">' +
       "<dt>" + t("Stav") + "</dt><dd>" + (p.zaplaceno ? '<span class="k-stitek k-stitek-ok">' + e(tf("zaplaceno {0}", HBK.datum(p.zaplaceno_dne))) + "</span>"
-                                         : '<span class="k-stitek k-stitek-ne">' + t("zatím nezaplaceno") + "</span>") + "</dd>" +
+                                         : '<span class="k-stitek k-stitek-ne">' + (p.platba_ceka ? t("čeká na potvrzení") : t("zatím nezaplaceno")) + "</span>") + "</dd>" +
       (p.zaplaceno ? "<dt>" + t("Částka") + "</dt><dd>" + e(HBK.kc(p.castka_kc)) + "</dd>" : "") +
       "</dl>" +
-      (!p.zaplaceno ? platba(p) : "") +
+      (p.zaplaceno ? "" : p.platba_ceka ? platbaCeka(p) : platba(p)) +
       "</div>");
     h.push("</div>");
     document.getElementById("k-obsah").innerHTML = h.join("");
