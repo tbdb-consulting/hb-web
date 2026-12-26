@@ -166,12 +166,16 @@
     el("rg-odeslat").textContent = t("Odesílám…");
     rpc("web_registrace", data).then(function (v) {
       var nahradnik = v.stav === "nahradnik";
+      // Pokyny k platbě s plněním 2027 smí odejít až od 1. 1. 2027 (web_pokyny_nejdriv), do té doby neslibovat 24 hodin.
+      var azLeden = ano && data.p_duzp_rok >= 2027 && new Date() < new Date("2027-01-01T00:00:00+01:00");
       el("rg-vysledek").innerHTML = EN ?
         "<h2>The registration of team " + esc(v.tym) + " has arrived</h2>" +
         (nahradnik
           ? "<p>The race is already full, so we have put your team on the <strong>waiting list</strong>. Don't pay the entry fee yet.</p>"
           : (v.ceka_na_schvaleni
-            ? "<p>You'll receive an e-mail at <strong>" + esc(v.email) + "</strong> right away confirming that your registration has arrived. We'll send the registration confirmation and entry fee payment instructions within 24 hours.</p>"
+            ? "<p>You'll receive an e-mail at <strong>" + esc(v.email) + "</strong> right away confirming that your registration has arrived. " + (azLeden
+                ? "You asked for an invoice with a 2027 tax date, so we'll send the registration confirmation and entry fee payment instructions in early January 2027. Please don't pay the entry fee before then; you won't lose your registration."
+                : "We'll send the registration confirmation and entry fee payment instructions within 24 hours.") + "</p>"
             : "<p>We're sending the registration confirmation and entry fee payment instructions to <strong>" + esc(v.email) + "</strong> right now.</p>")) +
         "<p>You log in to the <a href=\"" + C.zaklad + "/en/captain/login/\">captain's section</a> with the e-mail from your registration.</p>" +
         "<p>If the e-mail doesn't arrive, check your spam folder too, or write to <a href=\"mailto:info@horybory.cz\">info@horybory.cz</a>.</p>"
@@ -180,7 +184,9 @@
         (nahradnik
           ? "<p>Kapacita závodu je už naplněná, proto jsme tvůj tým zapsali mezi <strong>náhradníky</strong>. Startovné zatím neplať.</p>"
           : (v.ceka_na_schvaleni
-            ? "<p>Na <strong>" + esc(v.email) + "</strong> ti hned přijde e-mail, že přihláška dorazila. Potvrzení registrace a pokyny k platbě startovného pošleme do 24 hodin.</p>"
+            ? "<p>Na <strong>" + esc(v.email) + "</strong> ti hned přijde e-mail, že přihláška dorazila. " + (azLeden
+                ? "Chceš fakturu s plněním v roce 2027, proto ti potvrzení registrace a pokyny k platbě startovného pošleme až začátkem ledna 2027. Do té doby startovné neplať, o registraci nepřijdeš."
+                : "Potvrzení registrace a pokyny k platbě startovného pošleme do 24 hodin.") + "</p>"
             : "<p>Na <strong>" + esc(v.email) + "</strong> ti právě posíláme potvrzení registrace a pokyny k platbě startovného.</p>")) +
         "<p>Do <a href=\"" + C.zaklad + "/kapitan/prihlaseni/\">kapitánské sekce</a> se přihlásíš e-mailem z přihlášky.</p>" +
         "<p>Když e-mail nedorazí, podívej se i do složky s nevyžádanou poštou, případně napiš na <a href=\"mailto:info@horybory.cz\">info@horybory.cz</a>.</p>";
