@@ -34,7 +34,8 @@
 .adm-odkaz-tmavy { background: none; border: 0; color: #555; text-decoration: underline; font: inherit; font-size: .85rem; cursor: pointer; }
 .adm-chyba { background: #fdecea; border-bottom: 1px solid #e6b0aa; color: #7a1f1f; padding: 4px 12px; margin: 0; font-size: .88rem; }
 .adm-ok { background: #e8f3ec; border-bottom: 1px solid #b7d6c0; color: #245a34; padding: 4px 12px; margin: 0; font-size: .88rem; }
-.adm-chyba[hidden], .adm-ok[hidden] { display: none; }
+.adm-varovani { background: #fff4d6; border-bottom: 1px solid #e6cf8a; color: #6b4e00; padding: 4px 12px; margin: 0; font-size: .88rem; }
+.adm-chyba[hidden], .adm-ok[hidden], .adm-varovani[hidden] { display: none; }
 
 /* Lišta nad tabulkou – jeden řádek jako panel nástrojů */
 .adm-tabulka-obal { display: flex; flex-direction: column; flex: 1; min-height: 0; }

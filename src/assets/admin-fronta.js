@@ -1,6 +1,6 @@
 // Fronta registračních mailů ke schválení – tabulka.
 // Do 10. 1. 2027 čeká každý registrační mail s pokyny k platbě na rozhodnutí organizátora.
-// Limit 5 týmů na variantu 1, zákaz varianty 2 pro fakturované týmy a zákaz pokynů před 1. 1.
+// Limit 5 týmů na variantu 1 jen upozorní, mail nezastaví (Keksa 28. 12. 2026). Zákaz varianty 2 pro fakturované týmy a zákaz pokynů před 1. 1.
 // u plnění 2027 hlídají triggery v databázi – tabulka jen ukáže jejich hlášku.
 // Tlačítko „Leden“ zapne u čekajícího mailu odklad platby: do mailu přijde prosba o platbu
 // v lednu 2027 se zachováním ceny první vlny (termín v Nastavení → Registrační mail).
@@ -13,6 +13,16 @@
   async function zmen(r, telo) {
     var v = await HBA.db("web_maily_ke_schvaleni?id=eq." + r.id, { metoda: "PATCH", telo: telo, vratit: true });
     if (!v || !v.length) throw new Error("Změna se neuložila — nejspíš na ni nemáš práva.");
+  }
+
+  // Schválení projde vždy; nad limit varianty 1 vrátí text upozornění, který tabulka ukáže.
+  async function schval(r, varianta) {
+    var nadLimit = false;
+    if (varianta === "zakladni" && r.pocita_se_do_limitu) {
+      try { nadLimit = (await HBA.rpc("web_v1_zbyva", { p_rok: r.rok, p_testovaci: !!r.testovaci })) === 0; } catch (err) {}
+    }
+    await zmen(r, { stav: "schvaleno", varianta_schvalena: varianta });
+    if (nadLimit) return "Schváleno nad limit varianty 1 (5 týmů před 1. 1. 2027 na účet Endorphins). Mail je připravený k odeslání.";
   }
 
   document.addEventListener("DOMContentLoaded", async function () {
@@ -77,7 +87,7 @@
           : '<button type="button" class="adm-mini" data-akce="odklad" data-arg="ano" title="Přidat do mailu prosbu o platbu v lednu 2027 se zachováním ceny první vlny">Leden</button>');
       },
       akce: {
-        schvalit: function (r, varianta) { return zmen(r, { stav: "schvaleno", varianta_schvalena: varianta || r.varianta_navrh }); },
+        schvalit: function (r, varianta) { return schval(r, varianta || r.varianta_navrh); },
         zamitnout: function (r) { return zmen(r, { stav: "zamitnuto" }); },
         vratit: function (r) { return zmen(r, { stav: "ceka", varianta_schvalena: null }); },
         odklad: function (r, arg) { return HBA.rpc("web_fronta_odklad", { p_id: r.id, p_odklad: arg === "ano" }); }

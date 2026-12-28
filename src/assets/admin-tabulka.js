@@ -162,14 +162,16 @@
         '<button type="button" class="adm-male" id="t-pohled-ok">Uložit</button> ' +
         '<button type="button" class="adm-male" id="t-pohled-smazat" hidden>Smazat vybraný pohled</button> ' +
         '<button type="button" class="adm-male" id="t-pohled-zpet">Zavřít</button></div>' +
-      '<p class="adm-chyba" id="t-chyba" hidden></p><p class="adm-ok" id="t-ok" hidden></p>' +
+      '<p class="adm-chyba" id="t-chyba" hidden></p><p class="adm-ok" id="t-ok" hidden></p><p class="adm-varovani" id="t-varovani" hidden></p>' +
       '<div class="adm-prostor"><div id="t-tabulka"></div><aside class="adm-panel" id="t-panel" hidden></aside></div>';
 
     function el(id) { return document.getElementById(id); }
     function hlaska(druh, text) {
-      el("t-chyba").hidden = true; el("t-ok").hidden = true;
+      el("t-chyba").hidden = true; el("t-ok").hidden = true; el("t-varovani").hidden = true;
       if (text) { el(druh === "ok" ? "t-ok" : "t-chyba").textContent = text; el(druh === "ok" ? "t-ok" : "t-chyba").hidden = false; }
     }
+    // upozornění se ukáže vedle hlášky o uložení – akce proběhla, jen je dobré o něčem vědět
+    function varovani(text) { el("t-varovani").textContent = text; el("t-varovani").hidden = false; }
     function chyba(err) { hlaska("chyba", err && err.message ? err.message : String(err)); }
 
     var popisy = {}, typy = {};
@@ -651,9 +653,12 @@
       if (otazka && !confirm(typeof otazka === "function" ? otazka(radky.length) : otazka)) return;
       if (tlacitko) tlacitko.disabled = true;
       hlaska();
-      var ok = 0, chyby = [];
+      var ok = 0, chyby = [], upozorneni = []; // akce může vrátit text upozornění
       for (var i = 0; i < radky.length; i++) {
-        try { await N.akce[akce](radky[i], arg); ok++; }
+        try {
+          var u = await N.akce[akce](radky[i], arg); ok++;
+          if (typeof u === "string" && u) upozorneni.push((N.popisRadku ? N.popisRadku(radky[i]) + ": " : "") + u);
+        }
         catch (err) { chyby.push({ id: radky[i][N.idPole || "id"], popis: N.popisRadku ? N.popisRadku(radky[i]) : "", chyba: err.message }); }
       }
       if (hromadne) {
@@ -666,6 +671,7 @@
       } else {
         hlaska("ok", radky.length > 1 ? "Hotovo: " + ok + " z " + radky.length + " řádků." : "Uloženo" + (N.popisRadku ? ": " + N.popisRadku(radky[0]) : "") + ".");
       }
+      if (upozorneni.length) varovani(upozorneni.join(" · "));
       if (tlacitko) tlacitko.disabled = false;
       try { await nacist(false); } catch (err) { chyba(err); }
     }
