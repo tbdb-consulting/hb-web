@@ -702,7 +702,7 @@
     tab.on("rowClick", function (ev, row) {
       if (ev.target.closest("button, input, select, textarea, .tabulator-row-header, [tabulator-field=_akce], .tabulator-editing")) return;
       clearTimeout(casovac);
-      casovac = setTimeout(function () { otevreny = row.getData()[N.idPole || "id"]; obnovPanel(); }, 280);
+      casovac = setTimeout(function () { if (document.querySelector("#t-tabulka .tabulator-editing")) return; otevreny = row.getData()[N.idPole || "id"]; obnovPanel(); }, 280);
     });
     tab.on("cellDblClick", function () { clearTimeout(casovac); });
     function obnovPanel() {

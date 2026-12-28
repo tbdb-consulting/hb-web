@@ -40,7 +40,7 @@
         { pole: "vs", nazev: "VS", sirka: 80 },
         { pole: "nazev", nazev: "Tým", sirka: 190, uprava: t("nazev") },
         { pole: "kategorie", nazev: "Kategorie", typ: "vycet", sirka: 100, uprava: t("kategorie") },
-        { pole: "stav_registrace", nazev: "Stav registrace", typ: "vycet", sirka: 120, uprava: t("stav_registrace") },
+        { pole: "stav_registrace", nazev: "Stav registrace", typ: "vycet", sirka: 120, uprava: t("stav_registrace", { hodnoty: ["registrovano", "nahradnik", "zruseno"] }) },
         { pole: "mail_stav_t", nazev: "Mail", typ: "vycet", sirka: 90, napoveda: "Stav registračního mailu ve frontě" },
         { pole: "mail_varianta_t", nazev: "Varianta", typ: "vycet", sirka: 100 },
         { pole: "kapitan_jmeno", nazev: "Kapitán – jméno", sirka: 110, uprava: o("jmeno") },
