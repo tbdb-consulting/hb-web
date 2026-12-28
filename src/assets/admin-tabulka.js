@@ -142,8 +142,8 @@
     koren.innerHTML =
       '<div class="adm-lista">' +
         '<h1>' + e(N.nazev) + '</h1>' +
-        '<input type="search" id="t-hledat" placeholder="Hledat ve všech sloupcích…">' +
         '<span id="t-pocet" class="adm-pocet-radku"></span>' +
+        '<input type="search" id="t-hledat" placeholder="Hledat ve všech sloupcích…">' +
         '<label class="adm-pohled">Pohled <select id="t-pohled"><option value="">—</option></select></label>' +
         (N.pridat ? '<button type="button" class="adm-tlacitko adm-tlacitko-male" id="t-pridat">+ ' + e(N.pridat.nazev) + '</button>' : "") +
         '<button type="button" class="adm-male" id="t-ulozit-pohled">Uložit pohled</button>' +
@@ -341,7 +341,9 @@
 
     function obnovPocet() {
       var vid = tab.getDataCount("active"), vse = tab.getDataCount();
-      el("t-pocet").textContent = vid === vse ? vse + " řádků" : vid + " z " + vse + " řádků";
+      // s filtrem nebo hledáním se počet zvýrazní, ať je vidět, že část řádků chybí
+      el("t-pocet").textContent = vid === vse ? vse + (vse === 1 ? " řádek" : vse > 1 && vse < 5 ? " řádky" : " řádků") : "Zobrazeno " + vid + " z " + vse;
+      el("t-pocet").classList.toggle("adm-pocet-filtr", vid !== vse);
     }
     tab.on("dataFiltered", function () { setTimeout(function () { obnovPocet(); ulozStav(); }, 0); });
     tab.on("dataSorted", function () { setTimeout(ulozStav, 0); });
